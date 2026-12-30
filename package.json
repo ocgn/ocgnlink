@@ -1,16 +1,21 @@
 {
   "name": "ocgnlink",
   "private": true,
+  "description": "个人知识库与数字花园（Markdown 内容源 + Vue 静态聚合站 + 可扩展 Cloudflare Workers 骨架）",
   "workspaces": [
     "frontend",
     "workers"
   ],
   "scripts": {
-    "dev:frontend": "cd frontend && npm run dev",
-    "dev:api": "cd workers && wrangler dev --config ../wrangler-api.toml",
-    "dev:mcp": "cd workers && wrangler dev --config ../wrangler-mcp.toml",
-    "build:frontend": "cd frontend && npm run build",
-    "deploy:api": "cd workers && wrangler deploy --config ../wrangler-api.toml",
-    "deploy:mcp": "cd workers && wrangler deploy --config ../wrangler-mcp.toml"
+    "dev": "npm run dev --workspace=frontend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "dev:api": "npm run dev --workspace=workers -- --config ../wrangler-api.toml",
+    "build": "npm run build --workspace=frontend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "typecheck": "npm run typecheck --workspace=frontend && npm run typecheck --workspace=workers",
+    "test": "npm run test --workspace=frontend && npm run test --workspace=workers",
+    "test:frontend": "npm run test --workspace=frontend",
+    "test:workers": "npm run test --workspace=workers",
+    "deploy:api": "npm run deploy --workspace=workers -- --config ../wrangler-api.toml"
   }
 }

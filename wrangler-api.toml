@@ -1,8 +1,11 @@
+# Cloudflare Workers API 骨架配置（预留给后续动态接口扩展，如访问统计、外部数据聚合等）
 name = "ocgnlink-api"
 main = "workers/api/index.ts"
-compatibility_date = "2024-01-01"
+compatibility_date = "2026-01-01"
 
 [vars]
+APP_NAME = "ocgnlink-api"
+APP_ENV = "production"
 
-# Production routes (uncomment and set your domain)
+# 后续绑定自定义域名路由或 KV/D1/R2 存储时在此补充：
 # routes = ["your-domain.com/api/*"]

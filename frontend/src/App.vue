@@ -1,18 +1,47 @@
+<script setup lang="ts">
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { notesIndex, siteMeta } from 'virtual:notes-index';
+import SiteHeader from '@/components/SiteHeader.vue';
+import SiteFooter from '@/components/SiteFooter.vue';
+import SearchModal from '@/components/SearchModal.vue';
+
+const searchOpen = ref(false);
+
+// 全局支持 Ctrl+K / Cmd+K 唤起快速搜索弹窗
+const handleGlobalKeydown = (event: KeyboardEvent) => {
+  if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+    event.preventDefault();
+    searchOpen.value = !searchOpen.value;
+  }
+};
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeydown);
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown);
+});
+</script>
+
 <template>
-  <div class="min-h-screen flex flex-col">
-    <header class="bg-white shadow-sm border-b">
-      <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-        <router-link to="/" class="flex items-center gap-2 text-xl font-bold text-blue-600">
-          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-          </svg>
-          Hotel comparison
-        </router-link>
-        <nav class="flex items-center gap-4 text-sm text-gray-400"></nav>
-      </div>
-    </header>
-    <main class="flex-1">
-      <router-view />
+  <div class="flex min-h-screen flex-col bg-canvas text-ink">
+    <!-- 键盘辅助跳转链接（符合 WCAG 无障碍规范） -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      跳至正文内容
+    </a>
+
+    <SiteHeader :total-notes="siteMeta.totalNotes" @open-search="searchOpen = true" />
+
+    <main id="main-content" class="flex-1">
+      <RouterView />
     </main>
+
+    <SiteFooter :site-meta="siteMeta" />
+
+    <SearchModal :open="searchOpen" :notes="notesIndex" @close="searchOpen = false" />
   </div>
 </template>

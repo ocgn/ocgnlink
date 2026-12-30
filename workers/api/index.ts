@@ -1,30 +1,43 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import type { WorkerEnv } from '../shared/config';
-import { hotelRouter } from './hotels/index';
-import { aiRouter } from './ai/analyze';
-import { mapRouter } from './map/search';
+import type { ApiResponse, HealthPayload } from '../shared/types';
+import { metaRouter } from './routes/meta';
 
+// Cloudflare Workers API 主入口（预留给后续动态功能扩展）
 const app = new Hono<{ Bindings: WorkerEnv }>();
 
-// 全局 CORS 中间件
-app.use('*', cors({
-  origin: '*',
-  allowMethods: ['GET', 'POST', 'OPTIONS'],
-}));
+// 1. 启用公开跨域访问，方便前端静态站按需调用扩展接口
+app.use(
+  '*',
+  cors({
+    origin: '*',
+    allowMethods: ['GET', 'POST', 'OPTIONS'],
+  }),
+);
 
-// 健康检查
-app.get('/api/health', (c) => c.json({ success: true, status: 'ok' }));
+// 2. 基础健康检查接口
+app.get('/api/health', (c) => {
+  const payload: ApiResponse<HealthPayload> = {
+    success: true,
+    data: {
+      status: 'ok',
+      service: c.env?.APP_NAME || 'ocgnlink-api',
+      timestamp: new Date().toISOString(),
+    },
+  };
+  return c.json(payload);
+});
 
-// 挂载子路由
-app.route('/api/hotels', hotelRouter);
-app.route('/api/ai', aiRouter);
-app.route('/api/map', mapRouter);
+// 3. 挂载业务扩展子路由（后续新增模块在此统一注册）
+app.route('/api/meta', metaRouter);
 
-// 全局错误处理
+// 4. 兜底 404 与全局异常处理
+app.notFound((c) => c.json({ success: false, error: '接口不存在' }, 404));
+
 app.onError((err, c) => {
-  console.error('Unhandled error:', err);
-  return c.json({ success: false, error: err.message }, 500);
+  console.error('Worker 未捕获异常:', err);
+  return c.json({ success: false, error: err.message || '服务内部错误' }, 500);
 });
 
 export default app;

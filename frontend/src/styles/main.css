@@ -1,0 +1,447 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   语义化配色令牌（温暖纸感浅色主题 & 深邃石墨暗色主题，保证文本对比度 ≥ 4.5:1）
+   ========================================================================== */
+:root {
+  --color-canvas: 250 249 246;
+  --color-surface: 255 255 255;
+  --color-subtle: 243 241 236;
+  --color-line: 230 226 218;
+  --color-ink: 28 25 23;
+  --color-secondary: 82 78 72;
+  --color-muted: 120 113 108;
+  --color-accent: 15 118 110;
+  --color-pin: 180 83 9;
+
+  --code-bg: #f6f5f1;
+  --code-header-bg: #eceae3;
+  --code-border: #e2dfd7;
+  --code-text: #262320;
+}
+
+.dark {
+  --color-canvas: 17 19 21;
+  --color-surface: 24 27 31;
+  --color-subtle: 32 36 42;
+  --color-line: 45 50 58;
+  --color-ink: 238 236 232;
+  --color-secondary: 176 181 188;
+  --color-muted: 132 139 148;
+  --color-accent: 45 212 191;
+  --color-pin: 245 158 11;
+
+  --code-bg: #14171b;
+  --code-header-bg: #1c2026;
+  --code-border: #2a3038;
+  --code-text: #e2e5ea;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* 统一键盘焦点指示环，满足无障碍键盘导航规范 */
+  :focus-visible {
+    outline: 2px solid rgb(var(--color-accent));
+    outline-offset: 2px;
+  }
+
+  /* 隐藏浏览器原生 search 清除图标，避免与自定义清空按钮重复 */
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+/* ==========================================================================
+   Markdown 正文排版样式（专面向中文技术文档与工作经验长文阅读调优）
+   ========================================================================== */
+.prose-note {
+  color: rgb(var(--color-ink));
+  font-size: 1rem;
+  line-height: 1.82;
+  word-break: break-word;
+}
+
+.prose-note > :first-child {
+  margin-top: 0;
+}
+
+.prose-note h2 {
+  margin-top: 2.25rem;
+  margin-bottom: 0.875rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgb(var(--color-line));
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+.prose-note h3 {
+  margin-top: 1.75rem;
+  margin-bottom: 0.625rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.prose-note h4 {
+  margin-top: 1.25rem;
+  margin-bottom: 0.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.prose-note p {
+  margin-top: 0;
+  margin-bottom: 1.125rem;
+}
+
+.prose-note a {
+  color: rgb(var(--color-accent));
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+.prose-note a:hover {
+  opacity: 0.82;
+}
+
+.prose-note ul,
+.prose-note ol {
+  margin-top: 0;
+  margin-bottom: 1.125rem;
+  padding-left: 1.5rem;
+}
+
+.prose-note ul {
+  list-style-type: disc;
+}
+
+.prose-note ol {
+  list-style-type: decimal;
+}
+
+.prose-note li {
+  margin-bottom: 0.375rem;
+}
+
+.prose-note li.task-item {
+  list-style: none;
+  margin-left: -1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.prose-note li.task-item p {
+  margin-bottom: 0;
+}
+
+.prose-note .task-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.3rem;
+  flex-shrink: 0;
+  border-radius: 0.25rem;
+  border: 1.5px solid rgb(var(--color-line));
+  background: rgb(var(--color-surface));
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.prose-note .task-box[data-checked="true"] {
+  border-color: rgb(var(--color-accent));
+  background: rgb(var(--color-accent));
+  color: #ffffff;
+}
+
+.dark .prose-note .task-box[data-checked="true"] {
+  color: #0b1615;
+}
+
+.prose-note hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid rgb(var(--color-line));
+}
+
+.prose-note img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(var(--color-line));
+  margin: 1.25rem 0;
+}
+
+/* 行内代码 */
+.prose-note :not(pre) > code {
+  padding: 0.14rem 0.4rem;
+  margin: 0 0.12rem;
+  border-radius: 0.3rem;
+  border: 1px solid rgb(var(--color-line));
+  background-color: rgb(var(--color-subtle));
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  font-size: 0.86em;
+  color: rgb(var(--color-ink));
+}
+
+/* 普通引用与 GitHub 风格提示框 */
+.prose-note blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid rgb(var(--color-accent));
+  background-color: rgb(var(--color-subtle) / 0.65);
+  border-radius: 0 0.375rem 0.375rem 0;
+  color: rgb(var(--color-secondary));
+}
+
+.prose-note blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose-note blockquote.callout {
+  border-left-width: 3px;
+  padding: 0.875rem 1rem;
+}
+
+.prose-note .callout-title {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.prose-note .callout-note {
+  border-left-color: #0284c7;
+  background-color: rgb(2 132 199 / 0.07);
+}
+.prose-note .callout-note .callout-title {
+  color: #0369a1;
+}
+.dark .prose-note .callout-note .callout-title {
+  color: #38bdf8;
+}
+
+.prose-note .callout-tip {
+  border-left-color: rgb(var(--color-accent));
+  background-color: rgb(var(--color-accent) / 0.08);
+}
+.prose-note .callout-tip .callout-title {
+  color: rgb(var(--color-accent));
+}
+
+.prose-note .callout-important {
+  border-left-color: #0f766e;
+  background-color: rgb(15 118 110 / 0.08);
+}
+.prose-note .callout-important .callout-title {
+  color: rgb(var(--color-accent));
+}
+
+.prose-note .callout-warning {
+  border-left-color: #d97706;
+  background-color: rgb(217 119 6 / 0.09);
+}
+.prose-note .callout-warning .callout-title {
+  color: #b45309;
+}
+.dark .prose-note .callout-warning .callout-title {
+  color: #fbbf24;
+}
+
+.prose-note .callout-caution {
+  border-left-color: #dc2626;
+  background-color: rgb(220 38 38 / 0.08);
+}
+.prose-note .callout-caution .callout-title {
+  color: #b91c1c;
+}
+.dark .prose-note .callout-caution .callout-title {
+  color: #f87171;
+}
+
+/* 表格容器与样式 */
+.prose-note .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+  border: 1px solid rgb(var(--color-line));
+  border-radius: 0.5rem;
+}
+
+.prose-note table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.925rem;
+  line-height: 1.6;
+}
+
+.prose-note th {
+  background-color: rgb(var(--color-subtle));
+  font-weight: 600;
+  text-align: left;
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid rgb(var(--color-line));
+  white-space: nowrap;
+}
+
+.prose-note td {
+  padding: 0.625rem 0.875rem;
+  border-bottom: 1px solid rgb(var(--color-line));
+  vertical-align: top;
+}
+
+.prose-note tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 代码块与复制栏 */
+.prose-note .code-block {
+  margin: 1.25rem 0;
+  border: 1px solid var(--code-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background-color: var(--code-bg);
+}
+
+.prose-note .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.4rem 0.75rem;
+  background-color: var(--code-header-bg);
+  border-bottom: 1px solid var(--code-border);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+}
+
+.prose-note .code-lang {
+  color: rgb(var(--color-muted));
+  text-transform: lowercase;
+  user-select: none;
+}
+
+.prose-note .code-copy-btn {
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.3rem;
+  border: 1px solid rgb(var(--color-line));
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-secondary));
+  font-family: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.prose-note .code-copy-btn:hover {
+  color: rgb(var(--color-ink));
+  border-color: rgb(var(--color-accent));
+}
+
+.prose-note .code-copy-btn[data-copied="true"] {
+  color: rgb(var(--color-accent));
+  border-color: rgb(var(--color-accent));
+}
+
+.prose-note pre {
+  margin: 0;
+  padding: 0.9rem 1rem;
+  overflow-x: auto;
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: var(--code-text);
+}
+
+/* ==========================================================================
+   Highlight.js 语法高亮配色（浅色 & 暗色双主题）
+   ========================================================================== */
+.hljs-comment,
+.hljs-quote {
+  color: #78716c;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #0f766e;
+  font-weight: 600;
+}
+
+.hljs-string,
+.hljs-doctag,
+.hljs-addition {
+  color: #b45309;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr {
+  color: #0369a1;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-built_in {
+  color: #9a3412;
+}
+
+.hljs-deletion {
+  color: #b91c1c;
+}
+
+.dark .hljs-comment,
+.dark .hljs-quote {
+  color: #7f8794;
+}
+
+.dark .hljs-keyword,
+.dark .hljs-selector-tag,
+.dark .hljs-subst {
+  color: #2dd4bf;
+}
+
+.dark .hljs-string,
+.dark .hljs-doctag,
+.dark .hljs-addition {
+  color: #f5b963;
+}
+
+.dark .hljs-number,
+.dark .hljs-literal,
+.dark .hljs-variable,
+.dark .hljs-template-variable,
+.dark .hljs-attr {
+  color: #7dd3fc;
+}
+
+.dark .hljs-title,
+.dark .hljs-section,
+.dark .hljs-built_in {
+  color: #fdba74;
+}
+
+.dark .hljs-deletion {
+  color: #fca5a5;
+}
